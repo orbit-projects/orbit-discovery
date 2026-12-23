@@ -25,8 +25,8 @@ confidentiality guarantee. Avoid storing personal or sensitive application data 
 
 ## Process boundary
 
-The optional process bridge relies on Core's supervised process host for process authentication,
-configuration, health, and shutdown. The protocol's local plaintext transport assumes trusted local
+The optional process bridge relies on a compatible host for process authentication, configuration,
+health, and shutdown. The protocol's local plaintext transport assumes trusted local
 plugins and is not a sandbox. Do not run untrusted plugin code in the same trust boundary; isolate
 it with operating-system or container controls and restrict its network and filesystem access.
 
