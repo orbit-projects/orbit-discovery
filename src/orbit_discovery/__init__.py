@@ -20,11 +20,12 @@ from orbit_discovery.discovery import (
     ServiceInstance,
     StaticServiceDiscovery,
 )
-from orbit_discovery.process import ProcessServiceDiscovery
+from orbit_discovery.process import ProcessInvoker, ProcessServiceDiscovery
 
 __all__ = [
     "DISCOVERY_DEPENDENCY_KEY",
     "DiscoveryError",
+    "ProcessInvoker",
     "ProcessServiceDiscovery",
     "ServiceDiscovery",
     "ServiceInstance",

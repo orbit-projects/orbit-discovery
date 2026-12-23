@@ -61,11 +61,12 @@ egress policy before making outbound requests; discovery data alone is not an SS
 
 The versioned `orbit.discovery.v1` Protobuf schema defines the typed Resolve request and endpoint
 snapshot shared with process plugins. Install `orbit-discovery[process]` to use
-`ProcessServiceDiscovery` as an adapter around Core's supervised process host. Core owns process
-startup, one-use authentication, deadlines, and shutdown; the bridge validates provider results
-and presents this package's existing `ServiceDiscovery` interface. It never starts a subprocess or
-owns Core's process lifecycle itself. Select either a Python provider adapter or an explicitly
+`ProcessServiceDiscovery` with a compatible host that implements the async `invoke` protocol. The
+host owns process startup, authentication, deadlines, and shutdown; this bridge validates provider
+results and presents this package's existing `ServiceDiscovery` interface. It does not start a
+subprocess or own the host lifecycle. Select either a Python provider adapter or an explicitly
 configured process plugin in application wiring; do not let runtime selection happen implicitly.
+The host-facing type is `ProcessInvoker`, exported from `orbit_discovery`.
 
 Go providers can implement the same contract with the separately installable `orbit-discovery-go`
 SDK, which provides generated client/server bindings and bounded endpoint validation. Kubernetes

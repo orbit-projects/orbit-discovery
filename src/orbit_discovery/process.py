@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bridge the discovery contract to a Core-hosted process capability."""
+"""Bridge the discovery contract to a compatible process-host capability."""
 
 from __future__ import annotations
 
@@ -25,8 +25,12 @@ from orbit_discovery.discovery import (
 )
 
 
-class _ProcessInvoker(Protocol):
-    """Minimal Core process-host operation required by this capability bridge."""
+class ProcessInvoker(Protocol):
+    """Async capability invocation exposed by an external process host.
+
+    The host owns subprocess lifecycle and transport. Discovery supplies and validates Protobuf
+    messages but does not require a particular host implementation.
+    """
 
     async def invoke(
         self,
@@ -36,19 +40,20 @@ class _ProcessInvoker(Protocol):
         *,
         timeout: float | None = None,
     ) -> object:
-        """Invoke one protobuf capability request on the supervised plugin process."""
+        """Invoke a typed capability request with an optional deadline."""
 
 
 class ProcessServiceDiscovery:
-    """Expose a Core-supervised process plugin as ``ServiceDiscovery``.
+    """Expose a compatible process-host capability as ``ServiceDiscovery``.
 
     The process host owns executable startup, authentication, configuration delivery, health,
     and shutdown. This adapter validates typed discovery results and owns only its closed state.
+    The host must implement the :class:`ProcessInvoker` protocol.
     Install ``orbit-discovery[process]`` to use this optional bridge.
     """
 
-    def __init__(self, process: _ProcessInvoker, *, request_timeout: float = 5.0) -> None:
-        """Bind one active Core process host and bound each discovery request deadline."""
+    def __init__(self, process: ProcessInvoker, *, request_timeout: float = 5.0) -> None:
+        """Bind one active process host and bound each discovery request deadline."""
         if isinstance(request_timeout, bool) or not isinstance(request_timeout, (int, float)):
             raise TypeError("request_timeout must be a number.")
         if not 0.05 <= request_timeout <= 60.0:

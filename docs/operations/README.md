@@ -24,12 +24,13 @@ or install multiple competing implementations under the same key.
 
 ## Process providers
 
-Install `orbit-discovery[process]` to use `ProcessServiceDiscovery` with a Core-supervised process
-host. The bridge uses the versioned `orbit.discovery.v1.ServiceDiscovery/Resolve` method and
-enforces a per-call request deadline. Core owns process startup, configuration, authentication,
-health, and process shutdown. Close the bridge before its process host; the bridge does not close
-the host. The documented local process protocol is for trusted local plugins and does not sandbox
-provider code.
+Install `orbit-discovery[process]` to use `ProcessServiceDiscovery` with a host that implements the
+documented async `invoke` operation. The bridge uses the versioned
+`orbit.discovery.v1.ServiceDiscovery/Resolve` method and enforces a per-call request deadline. The
+host owns process startup, configuration, authentication, health, and shutdown. Close the bridge
+before its host; the bridge does not close the host. Process isolation and transport security are
+the host's responsibility. A local plaintext protocol is suitable only for trusted plugin code and
+does not sandbox providers.
 
 The protobuf response is validated into bounded `ServiceInstance` objects. Invalid fields or
 provider errors fail the resolution instead of returning partially trusted endpoint data.

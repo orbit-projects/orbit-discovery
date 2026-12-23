@@ -12,13 +12,13 @@ application / caller → ServiceDiscovery.resolve(name) → endpoint candidates
        │                         ├── static map for tests/local configuration
        │                         ├── provider adapter with its own SDK and lifecycle
        │                         └── ProcessServiceDiscovery bridge
-       │                                      └── Core owns and supervises plugin process
+       │                                      └── compatible host owns process lifecycle
        └── validates egress policy, chooses endpoint, connects and retries
 ```
 
 `DISCOVERY_DEPENDENCY_KEY` is the Core container registration key for an application-selected
 provider. The capability has no Core import or runtime dependency. The optional `process` extra
-uses Core's supervised process host but does not start a process itself.
+supplies the Protobuf runtime for the bridge and does not start or supervise a process.
 
 ## Endpoint values
 
@@ -38,13 +38,14 @@ refresh registrations, or remove unhealthy endpoints.
 `proto/orbit_discovery/v1/service_discovery.proto` defines the versioned `Resolve` RPC and endpoint
 fields shared with language-specific process plugins. Generated Python bindings are checked into
 this package; `orbit-discovery-go` supplies Go bindings and provider SDK support separately.
-`ProcessServiceDiscovery` converts a validated service name to a protobuf request, delegates to
-Core's process invoker with a bounded deadline, and validates every returned endpoint through the
-same `ServiceInstance` constructor.
+`ProcessServiceDiscovery` converts a validated service name to a protobuf request, delegates to a
+compatible process host's `ProcessInvoker.invoke` method with a bounded deadline, and validates
+every returned endpoint through the same `ServiceInstance` constructor. The public `ProcessInvoker`
+protocol accepts a method path, Protobuf request and response objects, and an optional timeout.
 
-Core owns process launch, configuration, one-use authentication, health, and process shutdown. The
-bridge closes only its own acceptance of new calls. Shut down the bridge before the Core process
-host, and follow the process-host documentation for the trusted local transport boundary.
+The compatible host owns process launch, configuration, authentication, health, and process
+shutdown. The bridge closes only its own acceptance of new calls. Shut down the bridge before the
+host, and follow the host documentation for the trusted local transport boundary.
 
 ## Extension boundaries
 
