@@ -6,7 +6,8 @@ This package has no provider SDK or network dependency; it supports Python 3.11 
 alpha.
 
 ```bash
-python -m pip install orbit-discovery
+# Run from the Orbit workspace root after checking out this repository.
+python -m pip install -e ./orbit-discovery
 ```
 
 ## Local static discovery
@@ -73,7 +74,8 @@ SDK, which provides generated client/server bindings and bounded endpoint valida
 is one provider adapter; the SDK itself has no provider or cloud SDK dependency.
 
 ```bash
-python -m pip install 'orbit-discovery[process]'
+# Run from the Orbit workspace root after checking out this repository.
+python -m pip install -e './orbit-discovery[process]'
 ```
 
 The process protocol and capability schema use plaintext loopback for trusted local plugins. They
