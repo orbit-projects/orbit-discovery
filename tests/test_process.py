@@ -28,6 +28,7 @@ class FakeProcess:
         self.request: object | None = None
         self.timeout: float | None = None
         self.failure: Exception | None = None
+        self.duplicate_instance = False
 
     async def invoke(
         self,
@@ -52,6 +53,16 @@ class FakeProcess:
             weight=2,
             metadata={"zone": "west"},
         )
+        if self.duplicate_instance:
+            response.instances.add(
+                service="catalog",
+                instance_id="catalog-1",
+                host="2001:db8::1",
+                port=8080,
+                scheme="https",
+                weight=2,
+                metadata={"zone": "west"},
+            )
         return response
 
 
@@ -98,4 +109,18 @@ async def test_process_bridge_validates_response_and_closed_state() -> None:
     process.failure = None
     await discovery.aclose()
     with pytest.raises(DiscoveryError, match="closed"):
+        await discovery.resolve("catalog")
+
+
+@pytest.mark.asyncio
+async def test_process_bridge_rejects_wrong_service_and_duplicate_instance_ids() -> None:
+    """A provider response must match the requested service and have unique instance IDs."""
+    process = FakeProcess()
+    discovery = ProcessServiceDiscovery(process)
+
+    with pytest.raises(DiscoveryError, match="invalid discovery response"):
+        await discovery.resolve("payments")
+
+    process.duplicate_instance = True
+    with pytest.raises(DiscoveryError, match="invalid discovery response"):
         await discovery.resolve("catalog")

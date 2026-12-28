@@ -85,18 +85,24 @@ class ProcessServiceDiscovery:
         try:
             if len(response.instances) > 4_096:
                 raise ValueError("response endpoint limit exceeded")
-            return tuple(
-                ServiceInstance(
-                    service=item.service,
-                    instance_id=item.instance_id,
-                    host=item.host,
-                    port=item.port,
-                    scheme=item.scheme,
-                    weight=item.weight,
-                    metadata=dict(item.metadata),
+            instances: list[ServiceInstance] = []
+            seen_ids: set[str] = set()
+            for item in response.instances:
+                if item.service != name or item.instance_id in seen_ids:
+                    raise ValueError("response contains a mismatched or duplicate endpoint")
+                seen_ids.add(item.instance_id)
+                instances.append(
+                    ServiceInstance(
+                        service=item.service,
+                        instance_id=item.instance_id,
+                        host=item.host,
+                        port=item.port,
+                        scheme=item.scheme,
+                        weight=item.weight,
+                        metadata=dict(item.metadata),
+                    )
                 )
-                for item in response.instances
-            )
+            return tuple(instances)
         except (TypeError, ValueError):
             raise DiscoveryError(
                 "Process adapter returned an invalid discovery response."
