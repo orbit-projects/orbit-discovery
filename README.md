@@ -68,6 +68,7 @@ results and presents this package's existing `ServiceDiscovery` interface. It do
 subprocess or own the host lifecycle. Select either a Python provider adapter or an explicitly
 configured process plugin in application wiring; do not let runtime selection happen implicitly.
 The host-facing type is `ProcessInvoker`, exported from `orbit_discovery`.
+Responses are rejected if they contain an endpoint for another service or repeat an instance ID.
 
 Go providers can implement the same contract with the separately installable `orbit-discovery-go`
 SDK, which provides generated client/server bindings and bounded endpoint validation. Kubernetes
