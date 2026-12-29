@@ -5,10 +5,7 @@ It is separate from Core's local service registry, which manages components insi
 This package has no provider SDK or network dependency; it supports Python 3.11 through 3.14 and is
 alpha.
 
-```bash
-# Run from the Orbit workspace root after checking out this repository.
-python -m pip install -e ./orbit-discovery
-```
+Install this package from the package source configured for your application.
 
 ## Local static discovery
 
@@ -74,10 +71,7 @@ Go providers can implement the same contract with the separately installable `or
 SDK, which provides generated client/server bindings and bounded endpoint validation. Kubernetes
 is one provider adapter; the SDK itself has no provider or cloud SDK dependency.
 
-```bash
-# Run from the Orbit workspace root after checking out this repository.
-python -m pip install -e './orbit-discovery[process]'
-```
+Install the `process` extra from the package source configured for your application.
 
 The process protocol and capability schema use plaintext loopback for trusted local plugins. They
 do not sandbox provider code.
